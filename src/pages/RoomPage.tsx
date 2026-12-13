@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
-import { LODGES } from '../content/lodges';
+import { useLodgeSite } from '../context/LodgeContext';
+import { LODGE_COPY } from '../content/lodgeCopy';
 import { findRoom, roomsOf } from '../content/rooms';
 import { useRoomCovers, useRoomPhotos } from '../hooks/usePhotos';
 import { useSiteNav } from '../hooks/useSiteNav';
@@ -13,12 +14,14 @@ const factValue: React.CSSProperties = { display: 'block', fontSize: '15px', col
 
 export function RoomPage() {
   const { roomId = '' } = useParams();
+  const { lodge } = useLodgeSite();
   const room = findRoom(roomId);
-  return room ? <RoomDetail key={room.id} roomId={room.id} /> : <NotFoundPage />;
+  return room?.lodge === lodge.id ? <RoomDetail key={room.id} roomId={room.id} /> : <NotFoundPage />;
 }
 
 function RoomDetail({ roomId }: { roomId: string }) {
   const room = findRoom(roomId)!;
+  const { lodge } = useLodgeSite();
   const { goSection, openBooking, openRoom } = useSiteNav();
   const gallery = useRoomPhotos(room);
   const coverOf = useRoomCovers(room.lodge);
@@ -38,7 +41,7 @@ function RoomDetail({ roomId }: { roomId: string }) {
       <div style={{ maxWidth: '1240px', margin: '0 auto', padding: 'clamp(28px, 4vw, 48px) clamp(20px, 5vw, 48px) clamp(56px, 8vw, 96px)', animation: 'vsp-page .9s cubic-bezier(.22,.8,.2,1) both' }}>
         <nav aria-label="Ruta" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', fontSize: '10.5px', letterSpacing: '.18em', textTransform: 'uppercase', color: '#7D8B86', marginBottom: 'clamp(20px, 3vw, 34px)' }}>
           <button className="hd1" onClick={() => goSection('cuartos')} style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'none', border: 'none', padding: '0', cursor: 'pointer', color: '#21403E', fontSize: '10.5px', letterSpacing: '.18em', textTransform: 'uppercase' }}><Icon name="arrow-left" size={14} />Cuartos</button>
-          <span>/</span><span>{LODGES[room.lodge].full}</span><span>/</span><span style={{ color: '#21403E' }}>{room.name}</span>
+          <span>/</span><span>{lodge.full}</span><span>/</span><span style={{ color: '#21403E' }}>{room.name}</span>
         </nav>
         <h1 style={{ fontFamily: "'Gloock', serif", fontWeight: '400', fontSize: 'clamp(30px, 4.6vw, 62px)', lineHeight: '1.06', margin: '0 0 28px', color: '#21403E', maxWidth: '24ch' }}>{room.name}</h1>
 
@@ -64,7 +67,7 @@ function RoomDetail({ roomId }: { roomId: string }) {
                 </div>
               ))}
             </div>
-            <p style={{ margin: '26px 0 0', fontSize: '15px', lineHeight: '1.8', fontWeight: '300', color: '#4C5C58', maxWidth: '56ch' }}>Desayuno incluido. Almuerzos y cenas a pedido. Check-in desde las 14:00 y check-out hasta las 11:00; si llegas más tarde, avísanos y dejamos la llave lista.</p>
+            <p style={{ margin: '26px 0 0', fontSize: '15px', lineHeight: '1.8', fontWeight: '300', color: '#4C5C58', maxWidth: '56ch' }}>{LODGE_COPY[lodge.id].meals.note} Check-in desde las 14:00 y check-out hasta las 11:00; si llegas más tarde, avísanos y dejamos la llave lista.</p>
           </div>
           <aside style={{ background: '#EDE7DB', padding: 'clamp(22px, 2.6vw, 34px)', position: 'sticky', top: 'calc(96px + 20px)', borderRadius: '18px' }}>
             <span style={{ fontSize: '9.5px', letterSpacing: '.24em', textTransform: 'uppercase', color: '#7D8B86' }}>Valores por noche</span>
@@ -76,7 +79,7 @@ function RoomDetail({ roomId }: { roomId: string }) {
                 </div>
               ))}
             </div>
-            <button className="hd2" onClick={() => openBooking({ lodge: room.lodge, room: room.id })} style={{ width: '100%', marginTop: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', background: '#21403E', color: '#F6F1E8', border: 'none', borderRadius: '14px', padding: '17px 24px', fontSize: '10.5px', letterSpacing: '.22em', textTransform: 'uppercase', cursor: 'pointer', transition: 'background .4s ease, gap .4s ease' }}>
+            <button className="hd2" onClick={() => openBooking({ room: room.id })} style={{ width: '100%', marginTop: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', background: '#21403E', color: '#F6F1E8', border: 'none', borderRadius: '14px', padding: '17px 24px', fontSize: '10.5px', letterSpacing: '.22em', textTransform: 'uppercase', cursor: 'pointer', transition: 'background .4s ease, gap .4s ease' }}>
               Reservar este cuarto
               <Icon name="arrow-right" size={14} />
             </button>
@@ -85,7 +88,7 @@ function RoomDetail({ roomId }: { roomId: string }) {
         </div>
         <div style={{ marginTop: 'clamp(56px, 8vw, 96px)', borderTop: '1px solid rgba(33,64,62,.16)', paddingTop: 'clamp(28px, 4vw, 44px)' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '20px', flexWrap: 'wrap', marginBottom: '22px' }}>
-            <h2 style={{ fontFamily: "'Gloock', serif", fontWeight: '400', fontSize: 'clamp(24px, 2.8vw, 36px)', margin: '0', color: '#21403E' }}>Otros cuartos en {LODGES[room.lodge].name}</h2>
+            <h2 style={{ fontFamily: "'Gloock', serif", fontWeight: '400', fontSize: 'clamp(24px, 2.8vw, 36px)', margin: '0', color: '#21403E' }}>Otros cuartos en {lodge.name}</h2>
             <button className="hd3" onClick={() => goSection('cuartos')} style={{ background: 'none', border: 'none', borderBottom: '1px solid #9C7C3C', padding: '3px 0', color: '#9C7C3C', fontSize: '10.5px', letterSpacing: '.2em', textTransform: 'uppercase', cursor: 'pointer' }}>Ver todos</button>
           </div>
           <div data-r="three" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 'clamp(16px, 2vw, 26px)' }}>

@@ -1,9 +1,11 @@
 import { Fragment } from 'react';
+import { BookingSummary } from '../components/booking/BookingSummary';
 import { Icon } from '../components/Icon';
-import { LODGE_IDS, LODGES } from '../content/lodges';
+import { useLodgeSite } from '../context/LodgeContext';
+import { LODGE_COPY } from '../content/lodgeCopy';
 import { roomsOf } from '../content/rooms';
 import { STEP_LABELS, useBookingFlow, type BookingForm } from '../hooks/useBookingFlow';
-import { lodgePhotoUrl, useRoomCovers } from '../hooks/usePhotos';
+import { useRoomCovers } from '../hooks/usePhotos';
 import { useSiteNav } from '../hooks/useSiteNav';
 import { capShort, fmtDate, guestsLabel, money, priceFor } from '../lib/format';
 import type { ArrivalWindow, PaymentMethod } from '../types/domain';
@@ -24,17 +26,15 @@ const smallCaps: React.CSSProperties = { fontSize: '9.5px', letterSpacing: '.24e
 const stepBody = (gap: string): React.CSSProperties => ({ padding: '0', display: 'flex', flexDirection: 'column', gap, animation: 'vsp-step .7s cubic-bezier(.22,.8,.2,1) both' });
 
 export function BookingPage() {
-  const flow = useBookingFlow();
+  const { lodge } = useLodgeSite();
+  const flow = useBookingFlow(lodge.id);
   const { form, set, step, status, room } = flow;
   const { goSection } = useSiteNav();
-  const coverOf = useRoomCovers(form.lodge);
+  const coverOf = useRoomCovers(lodge.id);
 
   const inFlow = status === 'idle';
-  const selLodgeName = LODGES[room?.lodge ?? form.lodge].full;
-  const nightsLabel = flow.nights ? String(flow.nights) : '—';
-  const datesNice = form.checkIn && form.checkOut ? `${fmtDate(form.checkIn)} → ${fmtDate(form.checkOut)}` : 'Elige tus fechas';
   const nextLabel = step === 4 ? 'Confirmar reserva' : 'Continuar';
-  const title = status === 'sending' ? 'Un momento' : status === 'done' ? '¡Nos vemos en Quitor!' : status === 'error' ? 'Algo falló' : STEP_TITLES[step - 1];
+  const title = status === 'sending' ? 'Un momento' : status === 'done' ? `¡Nos vemos en ${lodge.name}!` : status === 'error' ? 'Algo falló' : STEP_TITLES[step - 1];
 
   const text = (key: keyof BookingForm) => ({
     value: form[key] as string,
@@ -42,14 +42,14 @@ export function BookingPage() {
   });
 
   const summary = [
-    ['Casa', selLodgeName],
+    ['Casa', lodge.full],
     ['Cuarto', room?.name ?? '—'],
     ['Llegada', `${fmtDate(form.checkIn)} · ${form.arrival === 'late' ? 'después de 23:00' : `${form.arrival.replace('-', ':00 a ')}:00`}`],
     ['Salida', `${fmtDate(form.checkOut)} · antes de 11:00`],
     ['Noches', String(flow.nights || 1)],
     ['Huéspedes', guestsLabel(form.guests)],
     ['Valor noche', money(flow.nightly)],
-    ['Desayuno', 'Incluido'],
+    ['Desayuno', LODGE_COPY[lodge.id].meals.summary],
   ];
 
   const nextButton = (
@@ -85,27 +85,11 @@ export function BookingPage() {
           <div key={`${step}-${status}`}>
             {inFlow && step === 1 && (
               <div data-r="modal-body" style={stepBody('20px')}>
-                {flow.picking && (
-                  <div data-r="pair" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                    {LODGE_IDS.map((id) => {
-                      const active = form.lodge === id;
-                      return (
-                        <button key={id} className="hb2" onClick={() => flow.selectLodge(id)} style={{ textAlign: 'left', cursor: 'pointer', padding: '14px', display: 'flex', gap: '14px', alignItems: 'center', background: active ? '#EAE7D9' : '#FFFCF6', border: 'none', borderBottom: `2px solid ${active ? '#9C7C3C' : 'rgba(33,64,62,.16)'}`, transition: 'background .35s ease, border-color .35s ease' }}>
-                          <span role="img" aria-label={LODGES[id].full} style={{ width: '58px', height: '58px', flex: '0 0 auto', backgroundColor: '#EDE7DB', backgroundImage: `url("${lodgePhotoUrl(id)}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}></span>
-                          <span style={{ display: 'block' }}>
-                            <span style={{ display: 'block', fontFamily: "'Gloock', serif", fontSize: '23px', color: '#21403E' }}>{LODGES[id].full}</span>
-                            <span style={{ display: 'block', fontSize: '12px', color: '#4C5C58', marginTop: '3px' }}>{LODGES[id].tagline}</span>
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
                 {room && !flow.picking && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '18px', padding: '14px', borderRadius: '18px', background: '#EDE7DB' }}>
                     <span role="img" aria-label={room.name} style={{ width: '112px', height: '80px', borderRadius: '10px', flex: '0 0 auto', backgroundColor: '#EDE7DB', backgroundImage: `url("${coverOf(room.id)}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}></span>
                     <span style={{ display: 'block', flex: '1', minWidth: '0' }}>
-                      <span style={{ display: 'block', fontSize: '12.5px', fontWeight: '500', color: '#4C5C58' }}>{LODGES[room.lodge].full}</span>
+                      <span style={{ display: 'block', fontSize: '12.5px', fontWeight: '500', color: '#4C5C58' }}>{lodge.full}</span>
                       <span style={{ display: 'block', fontFamily: "'Gloock', serif", fontSize: '24px', color: '#21403E', marginTop: '3px' }}>{room.name}</span>
                       <span style={{ display: 'block', fontSize: '12.5px', color: '#4C5C58', marginTop: '3px' }}>{capShort(room.cap)} · {room.bed} · {room.bath}</span>
                     </span>
@@ -115,7 +99,7 @@ export function BookingPage() {
                 {flow.picking && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <span style={smallCaps}>Elige el cuarto · {guestsLabel(form.guests)}</span>
-                    {roomsOf(form.lodge).map((r) => {
+                    {roomsOf(lodge.id).map((r) => {
                       const selected = form.roomId === r.id;
                       const fits = form.guests <= r.cap;
                       return (
@@ -207,7 +191,7 @@ export function BookingPage() {
                       </Fragment>
                     );
                   })}
-                  <p style={{ margin: '4px 0 0', fontSize: '12px', color: '#7D8B86', lineHeight: '1.6' }}>Al confirmar te enviamos la dirección exacta en Quitor y cómo llegar desde el terminal.</p>
+                  <p style={{ margin: '4px 0 0', fontSize: '12px', color: '#7D8B86', lineHeight: '1.6' }}>Al confirmar te enviamos la dirección exacta de {lodge.name} y cómo llegar desde el terminal.</p>
                 </div>
               </div>
             )}
@@ -216,7 +200,7 @@ export function BookingPage() {
               <div style={{ padding: '60px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '18px' }}>
                 <span style={{ width: '44px', height: '44px', border: '1px solid rgba(33,64,62,.16)', borderTopColor: '#9C7C3C', borderRadius: '50%', animation: 'vsp-spin .9s linear infinite' }}></span>
                 <div style={{ fontFamily: "'Gloock', serif", fontSize: '26px', color: '#21403E' }}>Enviando tu reserva…</div>
-                <div style={{ fontSize: '13.5px', color: '#7D8B86' }}>{selLodgeName}</div>
+                <div style={{ fontSize: '13.5px', color: '#7D8B86' }}>{lodge.full}</div>
               </div>
             )}
 
@@ -252,28 +236,7 @@ export function BookingPage() {
           {inFlow && <div data-r="mobile-next" style={{ marginTop: '22px' }}>{nextButton}</div>}
         </div>
 
-        {inFlow && (
-          <aside data-r="summary" style={{ position: 'sticky', top: 'calc(96px + 22px)', background: '#FFFCF6', borderRadius: '18px', boxShadow: '0 30px 60px -44px rgba(20,38,36,.55)', overflow: 'hidden' }}>
-            <div style={{ position: 'relative', height: '170px', background: '#EDE7DB' }}>
-              <div role="img" aria-label={room?.name ?? selLodgeName} style={{ position: 'absolute', inset: '0', backgroundImage: `url("${room ? coverOf(room.id) : lodgePhotoUrl(form.lodge)}")`, backgroundSize: 'cover', backgroundPosition: 'center', transition: 'background-image .6s ease' }}></div>
-              <span style={{ position: 'absolute', left: '14px', top: '14px', background: 'rgba(246,241,232,.92)', color: '#21403E', fontSize: '9.5px', letterSpacing: '.2em', textTransform: 'uppercase', padding: '7px 11px', borderRadius: '999px' }}>{selLodgeName}</span>
-            </div>
-            <div style={{ padding: '22px 24px 24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div style={{ fontFamily: "'Gloock', serif", fontSize: '26px', color: '#21403E', lineHeight: '1.15' }}>{room?.name ?? '—'}</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', fontSize: '13.5px', color: '#4C5C58' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><Icon name="calendar" size={15} color="#9C7C3C" />{datesNice}</span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><Icon name="users" size={15} color="#9C7C3C" />{guestsLabel(form.guests)}</span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><Icon name="coffee" size={15} color="#9C7C3C" />Desayuno incluido</span>
-              </div>
-              <div style={{ borderTop: '1px solid rgba(33,64,62,.16)', paddingTop: '14px', display: 'flex', flexDirection: 'column', gap: '7px', fontSize: '13.5px', color: '#4C5C58' }}>
-                <span style={{ display: 'flex', justifyContent: 'space-between' }}>{money(flow.nightly)} × {nightsLabel} noches<strong style={{ fontWeight: '500' }}>{money(flow.total)}</strong></span>
-                <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontFamily: "'Gloock', serif", fontSize: '24px', color: '#21403E', marginTop: '4px' }}>Total<strong style={{ fontWeight: '400' }}>{money(flow.total)}</strong></span>
-              </div>
-              <div data-r="summary-next">{nextButton}</div>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center', fontSize: '11.5px', color: '#7D8B86' }}><Icon name="shield-check" size={13} />Cancelación sin costo hasta 48 h antes</span>
-            </div>
-          </aside>
-        )}
+        {inFlow && <BookingSummary room={room} form={form} nights={flow.nights} nightly={flow.nightly} total={flow.total} cover={room ? coverOf(room.id) : undefined} nextButton={nextButton} />}
       </div>
     </div>
   );

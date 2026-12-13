@@ -38,6 +38,26 @@ straight from the browser with the Supabase anon key — that's what the anon ke
 are different: they go through `api/booking`, the one place that validates input server-side, rate-limits, and would
 hold any future secret (an email/CRM API key) that must never ship to the browser.
 
+## One site per lodge, one or two domains
+
+The home page (`/`) is a selector with one arched window per lodge, like trupam's school/kindergarten picker. Each
+lodge then has its own site: `/vientos/...` and `/yareta/...` (home, `cuartos/:id`, `galeria`, `reservar`, and
+`cafeteria` for La Yareta only). Lodge-specific copy lives in `src/content/lodges.ts`, `lodgeCopy.ts` and `faq.ts`.
+
+**Two domains, one app.** Azure Static Web Apps lets one app answer on several custom domains (Free plan: 2, Standard:
+5), so both domains can point at this same deployment:
+
+1. Azure Portal → the Static Web App → **Custom domains** → **Add** each domain (`www` subdomains with a CNAME;
+   apex domains need a TXT validation plus an ALIAS/ANAME record, or Azure DNS).
+2. Add the GitHub secrets `VITE_DOMAIN_VIENTOS` and `VITE_DOMAIN_YARETA` (the host exactly as added in Azure, e.g. `www.layareta.cl`) and redeploy.
+
+On a lodge's own domain the site opens straight on that lodge, without the `/yareta` prefix, and links to the other
+lodge go to the other domain. With both variables empty everything works on a single domain with the selector, like
+trupam.
+
+**Cafeteria menu.** Set `VITE_CAFETERIA_MENU_URL` to a public link to the menu (e.g. a PDF uploaded to Supabase
+Storage); the cafeteria page shows it as a QR code and a "Ver la carta" button. Empty shows "pronto".
+
 ## Rooms, rates and photos
 
 `src/content/rooms.ts` holds the 2026 rate sheet: every room, its beds/bath/capacity and price tiers. Each room names
@@ -47,7 +67,7 @@ lodge's photo until one is uploaded.
 Photos come from the two public Supabase buckets (`Vientos` and `Yareta`):
 
 ```
-<bucket>/Areas comunes/*.jpg              → hero, lodge cards, contact, gallery
+<bucket>/Areas comunes/*.jpg              → hero, selector, service cards, cafeteria, contact, gallery
 <bucket>/Habitaciones/<Room folder>/*.jpg → that room's photos
 ```
 
@@ -113,6 +133,9 @@ Vite bakes `VITE_*` variables into the JS bundle **at build time** — the GitHu
 | `VITE_SUPABASE_BUCKET_YARETA`    | `Yareta` (or your bucket's real name)   |
 | `VITE_CONTACT_EMAIL`             | Optional. Hidden on the site if unset   |
 | `VITE_CONTACT_PHONE`             | Optional. Hidden on the site if unset   |
+| `VITE_DOMAIN_VIENTOS`            | Optional. Vientos' own domain           |
+| `VITE_DOMAIN_YARETA`             | Optional. La Yareta's own domain        |
+| `VITE_CAFETERIA_MENU_URL`        | Optional. Link to the cafeteria menu    |
 
 Push to the deployed branch (or re-run the workflow) after adding these — the previous build won't have them.
 

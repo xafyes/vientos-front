@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { LODGE_IDS, type LodgeId } from '../content/lodges';
+import type { LodgeId } from '../content/lodges';
 import { findRoom, type Room } from '../content/rooms';
 import { nightsBetween, priceFor } from '../lib/format';
 import { bookingRepository } from '../services';
 import type { ArrivalWindow, PaymentMethod } from '../types/domain';
 
 export interface BookingForm {
-  lodge: LodgeId;
   roomId: string;
   checkIn: string;
   checkOut: string;
@@ -29,13 +28,11 @@ export const STEP_LABELS = ['Cuarto', 'Fechas', 'Tus datos', 'Confirmar'] as con
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const today = () => new Date().toISOString().slice(0, 10);
 
-function initialForm(params: URLSearchParams): BookingForm {
+function initialForm(params: URLSearchParams, lodge: LodgeId): BookingForm {
   const room = findRoom(params.get('room') ?? '');
-  const lodgeParam = params.get('lodge') as LodgeId | null;
   const guests = Number(params.get('guests'));
   return {
-    lodge: room?.lodge ?? (lodgeParam && LODGE_IDS.includes(lodgeParam) ? lodgeParam : 'vientos'),
-    roomId: room?.id ?? '',
+    roomId: room?.lodge === lodge ? room.id : '',
     checkIn: params.get('checkIn') ?? '',
     checkOut: params.get('checkOut') ?? '',
     guests: guests >= 1 && guests <= 4 ? guests : 2,
@@ -65,10 +62,10 @@ function stepError(step: number, form: BookingForm, room: Room | undefined): str
   return null;
 }
 
-/** Booking flow state machine: 4 steps, then sending → done | error. */
-export function useBookingFlow() {
+/** Booking flow state machine for one lodge: 4 steps, then sending → done | error. */
+export function useBookingFlow(lodge: LodgeId) {
   const [params] = useSearchParams();
-  const [form, setForm] = useState<BookingForm>(() => initialForm(params));
+  const [form, setForm] = useState<BookingForm>(() => initialForm(params, lodge));
   const [step, setStep] = useState(1);
   const [status, setStatus] = useState<BookingStatus>('idle');
   const [err, setErr] = useState('');
@@ -87,13 +84,8 @@ export function useBookingFlow() {
     setErr('');
   }
 
-  function selectLodge(lodge: LodgeId) {
-    setForm((f) => ({ ...f, lodge, roomId: f.lodge === lodge ? f.roomId : '' }));
-    setErr('');
-  }
-
   function selectRoom(r: Room) {
-    setForm((f) => ({ ...f, lodge: r.lodge, roomId: r.id }));
+    setForm((f) => ({ ...f, roomId: r.id }));
     setPicking(false);
     setErr('');
   }
@@ -143,7 +135,7 @@ export function useBookingFlow() {
     form, set, step, status, err, code, room, nights, nightly, total,
     picking: picking || !room,
     startPicking: () => setPicking(true),
-    selectLodge, selectRoom, next, submit,
+    selectRoom, next, submit,
     goStep: (n: number) => n < step && (setStep(n), setErr('')),
     back: () => (setStep(step - 1), setErr('')),
     restart: () => (setStatus('idle'), setStep(1), setPicking(true)),

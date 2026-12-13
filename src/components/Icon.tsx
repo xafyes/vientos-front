@@ -1,6 +1,6 @@
 import {
   ArrowDown, ArrowLeft, ArrowRight, BedDouble, Calendar, Coffee, Droplet, Mail, MapPin, Phone, Plus,
-  ShieldCheck, TriangleAlert, Users, X, type LucideIcon,
+  ShieldCheck, TriangleAlert, Users, Utensils, X, type LucideIcon,
 } from 'lucide-react';
 
 const ICONS: Record<string, LucideIcon> = {
@@ -18,6 +18,7 @@ const ICONS: Record<string, LucideIcon> = {
   'shield-check': ShieldCheck,
   'alert-triangle': TriangleAlert,
   users: Users,
+  utensils: Utensils,
   x: X,
 };
 

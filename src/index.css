@@ -74,12 +74,10 @@
     [data-r~="cta-mobile"] { width: 44px; height: 44px; padding: 0 !important; }
   }
 
-  /* Hero booking bar: 3 rows on phones instead of 5 so it never covers the headline. */
+  /* Hero booking bar: 2 rows on phones instead of 4 so it never covers the headline. */
   @media (max-width: 760px) {
     [data-r~="bar"] { grid-template-columns: 1fr 1fr !important; border-radius: 16px !important; }
-    [data-r~="bar"] > label:first-child { grid-column: span 2; }
-    [data-r~="bar"] > label:nth-child(3) { border-right: none !important; }
-    [data-r~="bar"] > label:nth-child(4) { border-bottom: none !important; }
+    [data-r~="bar"] > label:nth-child(3) { border-bottom: none !important; }
     [data-r~="bar"] > button { padding: 14px 16px !important; }
     [data-r~="cue"] { display: none !important; }
   }
@@ -95,9 +93,6 @@
 
 /* Hover states from the design (style-hover), generated. */
 .hh1:hover { color: #E4D3A8 !important; }
-.hh2:hover { color: #E4D3A8 !important; }
-.hh3:hover { color: #E4D3A8 !important; }
-.hh4:hover { color: #E4D3A8 !important; }
 .hh5:hover { background: #B08D43 !important; }
 .hh6:hover { background: rgba(246,241,232,.26) !important; }
 .hh7:hover { background: rgba(246,241,232,.14) !important; }
@@ -106,27 +101,22 @@
 .hr1:hover { background: #9C7C3C !important; gap: 20px !important; }
 .hc1:hover { transform: scale(1.06) !important; }
 .hc2:hover { background: #21403E !important; color: #F6F1E8 !important; gap: 18px !important; }
-.hc3:hover { transform: scale(1.06) !important; }
-.hc4:hover { background: #21403E !important; color: #F6F1E8 !important; gap: 18px !important; }
 .hq1:hover { background: rgba(20,38,36,.62) !important; transform: translateY(-50%) translateX(-3px) !important; }
 .hq2:hover { background: rgba(20,38,36,.62) !important; transform: translateY(-50%) translateX(3px) !important; }
 .hq3:hover { background: #EDE7DB !important; border-color: #21403E !important; }
 .hq4:hover { background: #9C7C3C !important; }
 .hf1:hover { background: #9C7C3C !important; gap: 22px !important; }
 .hf2:hover { color: #E4D3A8 !important; }
-.hf3:hover { color: #E4D3A8 !important; }
-.hf4:hover { color: #E4D3A8 !important; }
-.hf5:hover { color: #E4D3A8 !important; }
 .hg1:hover { transform: scale(1.07) !important; }
 .hd1:hover { color: #9C7C3C !important; }
 .hd2:hover { background: #9C7C3C !important; gap: 20px !important; }
 .hd3:hover { color: #21403E !important; }
 .hd4:hover { transform: scale(1.06) !important; }
 .hb1:hover { color: #21403E !important; }
-.hb2:hover { background: #EDE7DB !important; }
 .hb3:hover { color: #21403E !important; }
 .hb4:hover { background: #EDE7DB !important; padding-left: 16px !important; }
 .hb5:hover { background: #9C7C3C !important; }
 .hb6:hover { background: #B08D43 !important; }
 .hb7:hover { background: #EDE7DB !important; }
 .hb8:hover { background: #9C7C3C !important; gap: 16px !important; }
+.hs1:hover .hs2 { transform: scale(1.06) !important; }

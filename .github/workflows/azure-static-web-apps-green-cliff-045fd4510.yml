@@ -31,6 +31,9 @@ jobs:
           VITE_API_BASE_URL: /api
           VITE_CONTACT_EMAIL: ${{ secrets.VITE_CONTACT_EMAIL }}
           VITE_CONTACT_PHONE: ${{ secrets.VITE_CONTACT_PHONE }}
+          VITE_DOMAIN_VIENTOS: ${{ secrets.VITE_DOMAIN_VIENTOS }}
+          VITE_DOMAIN_YARETA: ${{ secrets.VITE_DOMAIN_YARETA }}
+          VITE_CAFETERIA_MENU_URL: ${{ secrets.VITE_CAFETERIA_MENU_URL }}
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_GREEN_CLIFF_045FD4510 }}
           repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for Github integrations (i.e. PR comments)

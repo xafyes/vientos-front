@@ -1,5 +1,5 @@
-import { LODGE_IDS, LODGES, type LodgeId } from '../content/lodges';
-import { AREA_PHOTOS, LODGE_PHOTO, type AreaPhoto } from '../content/media';
+import { LODGES, type LodgeId } from '../content/lodges';
+import { areaPhotosOf, LODGE_PHOTO, type AreaPhoto } from '../content/media';
 import { roomsOf, type Room } from '../content/rooms';
 import { storageRepository } from '../services';
 import { useAsync } from './useAsync';
@@ -51,20 +51,20 @@ function captionFromFile(file: string, lodge: LodgeId): string {
   return `${base.charAt(0).toUpperCase()}${base.slice(1)}, ${LODGES[lodge].name}`;
 }
 
-async function loadGallery(): Promise<GalleryPhoto[]> {
-  const curated = AREA_PHOTOS.map((p) => ({ src: areaPhotoUrl(p), caption: p.caption }));
-  const listed = await Promise.all(
-    LODGE_IDS.map(async (lodge) => {
-      const urls = await storageRepository.listAreaImages(lodge).catch(() => []);
-      return urls.map((src) => ({ src, caption: captionFromFile(decodeURIComponent(src.split('/').pop() ?? ''), lodge) }));
-    }),
-  );
+async function loadGallery(lodge: LodgeId): Promise<GalleryPhoto[]> {
+  const curated = curatedGallery(lodge);
+  const urls = await storageRepository.listAreaImages(lodge).catch(() => []);
+  const listed = urls.map((src) => ({ src, caption: captionFromFile(decodeURIComponent(src.split('/').pop() ?? ''), lodge) }));
   const seen = new Set(curated.map((p) => p.src));
-  return [...curated, ...listed.flat().filter((p) => !seen.has(p.src))];
+  return [...curated, ...listed.filter((p) => !seen.has(p.src))];
 }
 
-/** Curated area photos plus anything else the buckets list. */
-export function useGalleryPhotos(): GalleryPhoto[] {
-  const { data } = useAsync(loadGallery, []);
-  return data ?? AREA_PHOTOS.map((p) => ({ src: areaPhotoUrl(p), caption: p.caption }));
+function curatedGallery(lodge: LodgeId): GalleryPhoto[] {
+  return areaPhotosOf(lodge).map((p) => ({ src: areaPhotoUrl(p), caption: p.caption }));
+}
+
+/** A lodge's curated area photos plus anything else its bucket lists. */
+export function useGalleryPhotos(lodge: LodgeId): GalleryPhoto[] {
+  const { data } = useAsync(() => loadGallery(lodge), [lodge]);
+  return data ?? curatedGallery(lodge);
 }

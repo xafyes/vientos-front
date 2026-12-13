@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Casas, Intro } from '../components/home/Casas';
+import { Intro, Servicios } from '../components/home/Servicios';
 import { Cuartos } from '../components/home/Cuartos';
 import { Hero } from '../components/home/Hero';
 import { Hola } from '../components/home/Hola';
@@ -20,7 +20,7 @@ export function HomePage() {
     <>
       <Hero />
       <Intro />
-      <Casas />
+      <Servicios />
       <Cuartos />
       <Hola />
     </>

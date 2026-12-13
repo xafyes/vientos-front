@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { env } from '../../config/env';
+import { useLodgeSite } from '../../context/LodgeContext';
 import { FAQS } from '../../content/faq';
 import { CONTACT_PHOTO } from '../../content/media';
 import { areaPhotoUrl } from '../../hooks/usePhotos';
@@ -9,8 +10,10 @@ import { Icon } from '../Icon';
 const contactRow: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: '13px', fontSize: '15px', color: '#3A4B47', padding: '14px 0', borderBottom: '1px solid rgba(33,64,62,.16)' };
 
 export function Hola() {
+  const { lodge } = useLodgeSite();
   const { openBooking } = useSiteNav();
   const [open, setOpen] = useState(0);
+  const contactPhoto = CONTACT_PHOTO[lodge.id];
 
   return (
     <section id="hola" style={{ scrollMarginTop: '84px', maxWidth: '1280px', margin: '0 auto', padding: 'clamp(66px, 9vw, 108px) clamp(20px, 5vw, 48px)' }}>
@@ -19,7 +22,7 @@ export function Hola() {
           <span style={{ fontFamily: "'Italianno', cursive", fontSize: '50px', color: '#9C7C3C', lineHeight: '.8', display: 'block' }}>antes de venir</span>
           <h2 style={{ fontFamily: "'Gloock', serif", fontWeight: '400', fontSize: 'clamp(28px, 3.4vw, 50px)', lineHeight: '1.08', margin: '14px 0 22px', color: '#21403E' }}>Preguntas frecuentes</h2>
           <div style={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid rgba(33,64,62,.16)' }}>
-            {FAQS.map((q, i) => {
+            {FAQS[lodge.id].map((q, i) => {
               const isOpen = open === i;
               return (
                 <div key={q.q} style={{ borderBottom: '1px solid rgba(33,64,62,.16)' }}>
@@ -36,9 +39,9 @@ export function Hola() {
           </div>
         </div>
         <div>
-          <div role="img" aria-label={CONTACT_PHOTO.caption} style={{ height: 'clamp(240px, 28vw, 340px)', backgroundColor: '#EDE7DB', backgroundImage: `url("${areaPhotoUrl(CONTACT_PHOTO)}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}></div>
+          <div role="img" aria-label={contactPhoto.caption} style={{ height: 'clamp(240px, 28vw, 340px)', backgroundColor: '#EDE7DB', backgroundImage: `url("${areaPhotoUrl(contactPhoto)}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}></div>
           <div style={{ display: 'flex', flexDirection: 'column', marginTop: '26px', borderTop: '1px solid rgba(33,64,62,.16)' }}>
-            <span style={contactRow}><Icon name="map-pin" size={16} />Ayllu de Quitor, San Pedro de Atacama</span>
+            <span style={contactRow}><Icon name="map-pin" size={16} />{lodge.address} · {lodge.distance}</span>
             {env.contactEmail && <span style={contactRow}><Icon name="mail" size={16} />{env.contactEmail}</span>}
             {env.contactPhone && <span style={contactRow}><Icon name="phone" size={16} />{env.contactPhone}</span>}
           </div>

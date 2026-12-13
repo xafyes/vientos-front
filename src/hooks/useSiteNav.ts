@@ -1,9 +1,8 @@
 import { useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import type { LodgeId } from '../content/lodges';
+import { useLodgeSiteOptional } from '../context/LodgeContext';
 
 export interface BookingParams {
-  lodge?: LodgeId;
   room?: string;
   checkIn?: string;
   checkOut?: string;
@@ -15,24 +14,35 @@ function scrollToId(id: string) {
   if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
 }
 
-/** Site-wide navigation: home sections, gallery, room pages and the booking flow. */
+/** Navigation inside the current lodge's site: home sections, gallery, cafeteria, rooms and booking. */
 export function useSiteNav() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const base = useLodgeSiteOptional()?.base ?? '';
+  const home = base || '/';
+  const isHome = pathname === home || pathname === `${base}/`;
+
+  const go = useCallback(
+    (path: string) => {
+      navigate(`${base}${path}`);
+      window.scrollTo(0, 0);
+    },
+    [base, navigate],
+  );
 
   const goSection = useCallback(
     (id: string) => {
-      if (pathname === '/') {
+      if (isHome) {
         scrollToId(id);
       } else {
-        navigate('/');
+        navigate(home);
         window.setTimeout(() => scrollToId(id), 120);
       }
     },
-    [pathname, navigate],
+    [isHome, home, navigate],
   );
 
-  /** onClick for `<a href="#id">` links, so they also work from other pages. */
+  /** onClick for section links, so they also work from other pages. */
   const sectionLink = useCallback(
     (id: string) => (event: React.MouseEvent) => {
       event.preventDefault();
@@ -47,24 +57,21 @@ export function useSiteNav() {
       Object.entries(params).forEach(([k, v]) => {
         if (v) query.set(k, String(v));
       });
-      navigate(`/reservar${query.size ? `?${query}` : ''}`);
-      window.scrollTo(0, 0);
+      go(`/reservar${query.size ? `?${query}` : ''}`);
     },
-    [navigate],
+    [go],
   );
 
-  const openRoom = useCallback(
-    (id: string) => {
-      navigate(`/cuartos/${id}`);
-      window.scrollTo(0, 0);
-    },
-    [navigate],
-  );
-
-  const openGallery = useCallback(() => {
-    navigate('/galeria');
-    window.scrollTo(0, 0);
-  }, [navigate]);
-
-  return { isHome: pathname === '/', goSection, sectionLink, openBooking, openRoom, openGallery };
+  return {
+    home,
+    isHome,
+    pageHref: (path: string) => `${base}${path}`,
+    sectionHref: (id: string) => `${base}/#${id}`,
+    goSection,
+    sectionLink,
+    openBooking,
+    openRoom: (id: string) => go(`/cuartos/${id}`),
+    openGallery: () => go('/galeria'),
+    openCafeteria: () => go('/cafeteria'),
+  };
 }

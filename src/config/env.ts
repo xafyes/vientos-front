@@ -12,6 +12,9 @@ interface AppEnv {
   apiBaseUrl: string;
   contactEmail: string | null;
   contactPhone: string | null;
+  domainVientos: string | null;
+  domainYareta: string | null;
+  cafeteriaMenuUrl: string | null;
 }
 
 function readRequired(key: keyof ImportMetaEnv, fallback?: string): string {
@@ -25,6 +28,11 @@ function readRequired(key: keyof ImportMetaEnv, fallback?: string): string {
   return value;
 }
 
+function readDomain(value: string | undefined): string | null {
+  const host = value?.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  return host || null;
+}
+
 export const env: AppEnv = {
   supabaseUrl: readRequired('VITE_SUPABASE_URL'),
   supabaseAnonKey: readRequired('VITE_SUPABASE_ANON_KEY'),
@@ -33,4 +41,7 @@ export const env: AppEnv = {
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL || '/api',
   contactEmail: import.meta.env.VITE_CONTACT_EMAIL || null,
   contactPhone: import.meta.env.VITE_CONTACT_PHONE || null,
+  domainVientos: readDomain(import.meta.env.VITE_DOMAIN_VIENTOS),
+  domainYareta: readDomain(import.meta.env.VITE_DOMAIN_YARETA),
+  cafeteriaMenuUrl: import.meta.env.VITE_CAFETERIA_MENU_URL || null,
 };

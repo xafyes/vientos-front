@@ -1,3 +1,4 @@
+import { useLodgeSite } from '../context/LodgeContext';
 import { useGalleryPhotos } from '../hooks/usePhotos';
 
 /** Column spans and heights from the design; rows of 12 columns repeat for longer galleries. */
@@ -10,15 +11,16 @@ const LAYOUT: readonly [span: number, height: string][] = [
 ];
 
 export function GalleryPage() {
-  const photos = useGalleryPhotos();
+  const { lodge } = useLodgeSite();
+  const photos = useGalleryPhotos(lodge.id);
 
   return (
     <div style={{ minHeight: '100vh', background: '#F6F1E8', paddingTop: '96px', animation: 'vsp-page .9s cubic-bezier(.22,.8,.2,1) both' }}>
       <div style={{ maxWidth: '1280px', margin: '0 auto', padding: 'clamp(34px, 5vw, 64px) clamp(20px, 5vw, 48px) clamp(60px, 8vw, 100px)' }}>
         <div style={{ textAlign: 'center', marginBottom: 'clamp(30px, 4vw, 50px)' }}>
-          <span style={{ fontFamily: "'Italianno', cursive", fontSize: '52px', color: '#9C7C3C', lineHeight: '.8', display: 'block' }}>el oasis y las casas</span>
+          <span style={{ fontFamily: "'Italianno', cursive", fontSize: '52px', color: '#9C7C3C', lineHeight: '.8', display: 'block' }}>rincones de la casa</span>
           <h1 style={{ fontFamily: "'Gloock', serif", fontWeight: '400', fontSize: 'clamp(30px, 4.4vw, 58px)', lineHeight: '1.06', margin: '14px 0 14px', color: '#21403E' }}>Galería</h1>
-          <p style={{ margin: '0 auto', maxWidth: '52ch', fontSize: '15.5px', lineHeight: '1.8', fontWeight: '300', color: '#4C5C58' }}>Los patios, el corredor de caña, las lagunas y las noches sin luz artificial. Programamos salidas con SORBAC o te pasamos las rutas para que salgas por tu cuenta.</p>
+          <p style={{ margin: '0 auto', maxWidth: '52ch', fontSize: '15.5px', lineHeight: '1.8', fontWeight: '300', color: '#4C5C58' }}>Los patios, los cuartos y los rincones de {lodge.name}. Programamos salidas con SORBAC o te pasamos las rutas para que salgas por tu cuenta.</p>
         </div>
         <div data-r="galgrid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
           {photos.map((p, i) => {
